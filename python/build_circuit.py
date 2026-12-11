@@ -294,13 +294,13 @@ def build(frames, start_init=0, scene_init=0, t_init=None, n_init=None, roi_init
     N = frames["N"] if n_init is None else n_init
     c = Circuit("main")
 
-    c.text((900, 20), "8x8 MOTION DETECTOR  -  frame differencing with noise threshold (T) and alarm threshold (N)", 20)
-    c.text((900, 46), "Set RESET=1 then 0, choose SCENE, set START=1, then enable the clock (Ctrl+K).  64 clock cycles = 1 scan.", 13, False)
+    c.text((1050, 20), "8x8 MOTION DETECTOR  -  frame differencing with noise threshold (T) and alarm threshold (N)", 20)
+    c.text((1050, 46), "Set RESET=1 then 0, choose SCENE, set START=1, then enable the clock (Ctrl+K).  64 clock cycles = 1 scan.", 13, False)
 
     # ---------------------------------------------------------------------
     # 1. INPUT & MEMORY  (Member 1)
     # ---------------------------------------------------------------------
-    c.text((240, 62), "1. INPUT & MEMORY  (Member 1)")
+    c.text((300, 62), "1. INPUT & MEMORY  (Member 1)")
     c.comp("wiring", "Clock", (130, 120), {"facing": "east", "highDuration": 1, "lowDuration": 1,
                                            "label": "CLK", "labelloc": "north"})
     c.ports.append(((130, 120), "clock", "P"))
@@ -311,27 +311,27 @@ def build(frames, start_init=0, scene_init=0, t_init=None, n_init=None, roi_init
     c.in_pin((130, 360), "T", 8, T)
     c.in_pin((130, 420), "N", 8, N)
     c.in_pin((130, 480), "ROI", 1, roi_init)
-    c.text((90, 520), "T = noise threshold, N = alarm count, ROI = count left half only", 11, False)
+    c.text((250, 520), "T = noise threshold, N = alarm count, ROI = count left half only", 11, False)
 
     # 6-bit pixel address counter 0..63
-    c.counter((330, 170), 6, 63, "ADDR_CTR", {
+    c.counter((400, 170), 6, 63, "ADDR_CTR", {
         "Q": "ADDR", "LD": ("const", 0), "UD": ("const", 1), "CT": "ADDR_EN",
-        "CK": "CLK", "CLR": ("RESET", [("S", 10), ("E", 40), ("S", 10)])})
-    c.text((300, 250), "6-bit pixel address counter (0..63)", 11, False)
+        "CK": "CLK", "CLR": ("RESET", [("S", 10), ("E", 60), ("S", 10)])})
+    c.text((370, 250), "6-bit pixel address counter (0..63)", 11, False)
 
     # ROM address = SCENE : ADDR
-    c.split((300, 330), 8, [list(range(6)), [6, 7]], {
+    c.split((380, 330), 8, [list(range(6)), [6, 7]], {
         "C": "RADDR", "E0": "ADDR", "E1": "SCENE"})
-    c.text((300, 370), "ROM address = SCENE(2) : ADDR(6)", 11, False)
+    c.text((380, 370), "ROM address = SCENE(2) : ADDR(6)", 11, False)
 
-    c.rom((470, 70), frames["romA"], "ROM_A_OLD", {"A": "RADDR", "D": "PIX_A"})
-    c.text((590, 210), "ROM A = OLD frame (4 scenes x 64 px)", 12)
-    c.rom((470, 260), frames["romB"], "ROM_B_NEW", {"A": "RADDR", "D": "PIX_B"})
-    c.text((590, 400), "ROM B = NEW frame (4 scenes x 64 px)", 12)
+    c.rom((580, 70), frames["romA"], "ROM_A_OLD", {"A": "RADDR", "D": "PIX_A"})
+    c.text((700, 210), "ROM A = OLD frame (4 scenes x 64 px)", 12)
+    c.rom((580, 260), frames["romB"], "ROM_B_NEW", {"A": "RADDR", "D": "PIX_B"})
+    c.text((700, 400), "ROM B = NEW frame (4 scenes x 64 px)", 12)
 
-    c.probe("ADDR", (300, 450), 6, "Pixel address")
-    c.probe("PIX_A", (480, 450), 8, "Old pixel A")
-    c.probe("PIX_B", (660, 450), 8, "New pixel B")
+    c.probe("ADDR", (320, 450), 6, "PIXEL_ADDR")
+    c.probe("PIX_A", (520, 450), 8, "OLD_PIXEL_A")
+    c.probe("PIX_B", (720, 450), 8, "NEW_PIXEL_B")
 
 
     # ---------------------------------------------------------------------
@@ -349,7 +349,7 @@ def build(frames, start_init=0, scene_init=0, t_init=None, n_init=None, roi_init
 
     c.text((620, 590), "Noise filter", 12)
     c.comparator((620, 660), 8, "DIFF > T ?", {"A": "DIFF", "B": "T", "GT": "CHANGED"})
-    c.probe("DIFF", (390, 980), 8, "|A-B|")
+    c.probe("DIFF", (390, 980), 8, "ABS_DIFF")
 
     # region of interest: left half = column < 4
     c.text((620, 760), "Region of interest", 12)
@@ -357,58 +357,58 @@ def build(frames, start_init=0, scene_init=0, t_init=None, n_init=None, roi_init
     c.notg((620, 900), {"IN": "ROI", "OUT": "NROI"})
     c.gate("OR Gate", (620, 980), 2, {"I0": "NROI", "I1": "LEFT", "OUT": "ROI_OK"})
 
-    c.text((850, 590), "Count enable", 12)
-    c.gate("AND Gate", (850, 660), 3, {"I0": "RUN", "I1": "CHANGED", "I2": "ROI_OK", "OUT": "CNT_EN"})
+    c.text((930, 590), "Count enable", 12)
+    c.gate("AND Gate", (930, 660), 3, {"I0": "RUN", "I1": "CHANGED", "I2": "ROI_OK", "OUT": "CNT_EN"})
 
-    c.text((850, 760), "Changed-pixel counter", 12)
-    c.counter((850, 820), 8, 255, "COUNT_CTR", {
+    c.text((930, 760), "Changed-pixel counter", 12)
+    c.counter((930, 820), 8, 255, "COUNT_CTR", {
         "Q": "COUNT", "LD": ("const", 0), "UD": ("const", 1), "CT": "CNT_EN",
-        "CK": "CLK", "CLR": ("RESET", [("S", 10), ("E", 40), ("S", 10)])})
-    c.split((800, 960), 8, [[0, 1, 2, 3], [4, 5, 6, 7]], {"C": "COUNT", "E0": "CNT_LO", "E1": "CNT_HI"})
-    c.hexdigit("CNT_HI", (940, 990), "COUNT hi")
-    c.hexdigit("CNT_LO", (1000, 990), "COUNT lo")
-    c.probe("COUNT", (700, 1060), 8, "Changed pixels")
+        "CK": "CLK", "CLR": ("RESET", [("S", 10), ("E", 60), ("S", 10)])})
+    c.split((880, 960), 8, [[0, 1, 2, 3], [4, 5, 6, 7]], {"C": "COUNT", "E0": "CNT_LO", "E1": "CNT_HI"})
+    c.hexdigit("CNT_HI", (1010, 990), "COUNT_HI")
+    c.hexdigit("CNT_LO", (1120, 990), "COUNT_LO")
+    c.probe("COUNT", (780, 1060), 8, "CHANGED_PIXELS")
 
     # ---------------------------------------------------------------------
     # 3. CONTROL & ALARM  (Member 3)
     # ---------------------------------------------------------------------
-    c.text((1400, 80), "3. CONTROL & ALARM  (Member 3)")
+    c.text((1520, 80), "3. CONTROL & ALARM  (Member 3)")
     c.comparator((1200, 150), 6, "ADDR = 63 ?", {"A": "ADDR", "B": ("const", 63), "EQ": "LAST"})
     c.notg((1200, 220), {"IN": "LAST", "OUT": "NLAST"})
     c.gate("AND Gate", (1200, 290), 2, {"I0": "RUN", "I1": "NLAST", "OUT": "ADDR_EN"})
     c.gate("AND Gate", (1200, 360), 2, {"I0": "RUN", "I1": "LAST", "OUT": "RUN_LAST"})
     c.notg((1200, 430), {"IN": "RUN_LAST", "OUT": "N_RL"})
 
-    c.notg((1400, 150), {"IN": "DONE", "OUT": "NDONE"})
-    c.gate("OR Gate", (1400, 220), 2, {"I0": "START", "I1": "RUN", "OUT": "S_OR_R"})
-    c.gate("AND Gate", (1400, 310), 3, {"I0": "NDONE", "I1": "N_RL", "I2": "S_OR_R", "OUT": "D_RUN"})
-    c.gate("OR Gate", (1400, 410), 2, {"I0": "DONE", "I1": "RUN_LAST", "OUT": "D_DONE"})
+    c.notg((1490, 150), {"IN": "DONE", "OUT": "NDONE"})
+    c.gate("OR Gate", (1490, 220), 2, {"I0": "START", "I1": "RUN", "OUT": "S_OR_R"})
+    c.gate("AND Gate", (1490, 310), 3, {"I0": "NDONE", "I1": "N_RL", "I2": "S_OR_R", "OUT": "D_RUN"})
+    c.gate("OR Gate", (1490, 410), 2, {"I0": "DONE", "I1": "RUN_LAST", "OUT": "D_DONE"})
 
-    c.dff((1600, 150), "RUN", {"D": "D_RUN", "CK": "CLK", "Q": "RUN", "R": "RESET"})
-    c.dff((1600, 270), "DONE", {"D": "D_DONE", "CK": "CLK", "Q": "DONE", "R": "RESET"})
-    c.text((1580, 350), "RUN  next = !DONE & !(RUN & LAST) & (START | RUN)", 11, False)
-    c.text((1580, 368), "DONE next = DONE | (RUN & LAST)", 11, False)
+    c.dff((1740, 150), "RUN", {"D": "D_RUN", "CK": "CLK", "Q": "RUN", "R": "RESET"})
+    c.dff((1740, 270), "DONE", {"D": "D_DONE", "CK": "CLK", "Q": "DONE", "R": "RESET"})
+    c.text((1720, 350), "RUN  next = !DONE & !(RUN & LAST) & (START | RUN)", 11, False)
+    c.text((1720, 368), "DONE next = DONE | (RUN & LAST)", 11, False)
 
     c.comparator((1560, 470), 8, "COUNT < N ?", {"A": "COUNT", "B": "N", "LT": "CNT_LT_N"})
-    c.notg((1760, 470), {"IN": "CNT_LT_N", "OUT": "GE_N"})
-    c.gate("AND Gate", (1920, 470), 2, {"I0": "DONE", "I1": "GE_N", "OUT": "ALARM"})
-    c.text((1720, 525), "ALARM = DONE & (COUNT >= N)", 11, False)
+    c.notg((1860, 470), {"IN": "CNT_LT_N", "OUT": "GE_N"})
+    c.gate("AND Gate", (2080, 470), 2, {"I0": "DONE", "I1": "GE_N", "OUT": "ALARM"})
+    c.text((1860, 525), "ALARM = DONE & (COUNT >= N)", 11, False)
 
-    c.led("RUN", (1840, 130), "SCANNING", "#00c000")
-    c.led("DONE", (1840, 180), "DONE", "#0070f0")
-    c.led("ALARM", (1840, 230), "ALARM", "#f00000")
-    c.out_pin("ALARM", (1840, 290), 1, "ALARM_OUT")
-    c.out_pin("DONE", (1840, 340), 1, "DONE_OUT")
-    c.out_pin("COUNT", (1840, 390), 8, "COUNT_OUT")
+    c.led("RUN", (2020, 130), "SCANNING", "#00c000")
+    c.led("DONE", (2020, 180), "DONE_LED", "#0070f0")
+    c.led("ALARM", (2020, 230), "ALARM", "#f00000")
+    c.out_pin("ALARM", (2020, 290), 1, "ALARM_OUT")
+    c.out_pin("DONE", (2020, 340), 1, "DONE_OUT")
+    c.out_pin("COUNT", (2020, 390), 8, "COUNT_OUT")
     if test_halt:
-        c.out_pin("DONE", (1960, 560), 1, "halt")
+        c.out_pin("DONE", (2140, 580), 1, "halt")
         for r in range(8):   # expose the motion-map rows so the test can check them
-            c.out_pin("MAP%d" % r, (2100, 640 + 40 * r), 8, "MAP_ROW%d" % r)
+            c.out_pin("MAP%d" % r, (2400, 640 + 40 * r), 8, "MAP_ROW%d" % r)
 
     # ---------------------------------------------------------------------
     # 4. MOTION MAP  (Member 3, optional feature)
     # ---------------------------------------------------------------------
-    c.text((1500, 560), "4. MOTION MAP  (8x8 LED matrix, Member 3)")
+    c.text((1580, 560), "4. MOTION MAP  (8x8 LED matrix, Member 3)")
     c.split((1160, 640), 6, [[0, 1, 2], [3, 4, 5]], {"C": "ADDR", "E0": "COL", "E1": "ROW"})
     c.text((1180, 680), "ADDR = ROW(3) : COL(3)", 11, False)
 
@@ -430,30 +430,30 @@ def build(frames, start_init=0, scene_init=0, t_init=None, n_init=None, roi_init
 
     y0 = 640
     for r in range(8):
-        y = y0 + 100 * r
-        c.gate("AND Gate", (1560, y), 2, {"I0": "R%d" % r, "I1": "CNT_EN", "OUT": "WE%d" % r})
-        c.gate("OR Gate", (1560, y + 40), 2, {"I0": "MAP%d" % r, "I1": "COLMASK", "OUT": "MAPD%d" % r},
+        y = y0 + 130 * r
+        c.gate("AND Gate", (1640, y), 2, {"I0": "R%d" % r, "I1": "CNT_EN", "OUT": "WE%d" % r})
+        c.gate("OR Gate", (1640, y + 40), 2, {"I0": "MAP%d" % r, "I1": "COLMASK", "OUT": "MAPD%d" % r},
                width=8)
-        q = c.register((1720, y + 20), 8, "ROW%d" % r, {
+        q = c.register((1880, y + 20), 8, "", {
             "D": "MAPD%d" % r, "EN": ("WE%d" % r, [("W", 10), ("S", 20), ("W", 10)]),
-            "CK": "CLK", "CLR": ("RESET", [("S", 10), ("E", 40), ("S", 10)])})
+            "CK": "CLK", "CLR": ("RESET", [("S", 10), ("E", 60), ("S", 10)])})
         # Q -> junction (tunnel) -> LED matrix row input
         qp = q["Q"]
         j = (qp[0] + 20, qp[1])
         c.wire(qp, j)
         c.route(j, [("N", 20)])
         c.tunnel((j[0], j[1] - 20), "MAP%d" % r, 8, "S")
-        xr = 1800 + 10 * r
+        xr = 1960 + 10 * r
         c.wire(j, (xr, qp[1]))
         ty = y0 + 10 * r
         c.wire((xr, qp[1]), (xr, ty))
-        c.wire((xr, ty), (1900, ty))
-    c.comp("io", "DotMatrix", (1900, y0), {"inputtype": "row", "matrixcols": 8, "matrixrows": 8,
+        c.wire((xr, ty), (2060, ty))
+    c.comp("io", "DotMatrix", (2060, y0), {"inputtype": "row", "matrixcols": 8, "matrixrows": 8,
                                            "persist": 0, "dotshape": "square",
-                                           "label": "MOTION MAP", "labelloc": "north"})
+                                           "label": "MOTION_MAP", "labelloc": "north"})
     for r in range(8):
-        c.ports.append(((1900, y0 + 10 * r), "dotmatrix", "R%d" % r))
-    c.text((1950, 740), "red = changed pixel", 11, False)
+        c.ports.append(((2060, y0 + 10 * r), "dotmatrix", "R%d" % r))
+    c.text((2110, 740), "red = changed pixel", 11, False)
     return c
 
 

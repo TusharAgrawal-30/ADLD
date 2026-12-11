@@ -24,7 +24,7 @@
 
 | Phase | When | Target | Status |
 |-------|------|--------|--------|
-| 1 | Before CIE 1 | Topic, block diagram, synopsis (`docs/Synopsis.md`) | Ready |
+| 1 | Before CIE 1 | Topic, block diagram, abstract (`docs/Abstract.pdf`) | Ready |
 | 2 | After CIE 2 | Address counter + ROMs + \|A−B\| block working; start counter and control | Ready (all built) |
 | 3 | Before lab CIE | Full circuit, all test scenes, LED matrix, 3–4 page report | Ready (7/7 tests pass) |
 | SEE | Final exam | A4 poster (10), live demo (30), viva (10) | Poster + demo script + viva notes ready; rehearse |

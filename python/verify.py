@@ -9,12 +9,13 @@ tied to DONE.  Logisim's  -tty table  mode then ticks the clock until DONE=1 and
 prints every output change.  We read the final COUNT / ALARM / motion-map values.
 
 Usage:  python3 python/verify.py   [path to Logisim-evolution launcher]
-Writes: tests/test_results.md  and  tests/case_*.circ
+Writes: tests/test_results.md   (the per-case .circ copies are temporary)
 """
 
 import os
 import subprocess
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_circuit as bc            # noqa: E402
@@ -57,7 +58,7 @@ def run_case(logisim, name, scene, T, N, roi, frames, idx):
                  test_halt=True)
     problems = c.lint()
     assert not problems, problems
-    path = os.path.join(ROOT, "tests", "case_%d.circ" % idx)
+    path = os.path.join(tempfile.mkdtemp(prefix="motion_test_"), "case_%d.circ" % idx)
     with open(path, "w") as f:
         f.write(bc.project_xml(c))
     r = subprocess.run([logisim, "-tty", "table", path], capture_output=True, text=True, timeout=120)

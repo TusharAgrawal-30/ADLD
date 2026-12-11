@@ -15,23 +15,24 @@ Tested on **Logisim-evolution 5.0.0**. All 7 simulation test cases pass (see [te
 | `rom/frames_preview.html` | Open in a browser to **see** the frames as images | Member 1 |
 | `python/build_circuit.py` | Generates the `.circ` file from the design description | all |
 | `python/verify.py` | Runs Logisim headless on all test cases and checks the answers | all |
-| `docs/Synopsis.md` | Phase 1 synopsis (intro, problem, objectives, requirements, deliverables) | all |
-| `docs/Report.md` | Final 3–4 page report | all |
+| `docs/Abstract.pdf` | 3-page abstract for approval and signature (source: `docs/Abstract.md`) | all |
+| `docs/Report.pdf` | Final 4-page report (source: `docs/Report.md`) | all |
 | `docs/block_diagram.svg` | Block diagram (colour-coded by member) | all |
 | `docs/Demo_Script.md` | Step-by-step live demo script | all |
 | `docs/Viva_Prep.md` | Viva questions and answers, per member and common | all |
 | `docs/Work_Split_and_Timeline.md` | Who builds what, and when | all |
 | `docs/Signal_List.md` | Every tunnel/signal name in the circuit and what it means | all |
-| `poster/Poster_A4.html` | A4 poster. Open in a browser → Print → Save as PDF (A4, no margins) | all |
+| `poster/Poster_A4.pdf` | A4 poster, ready to print | all |
+| `python/make_poster.py`, `python/make_pdfs.py` | Rebuild the poster and the PDFs after editing | all |
 
 ## Run the demo (30 seconds)
 
 1. Open `logisim/MotionDetector.circ` in Logisim-evolution.
-2. Pick the **Poke tool** (hand icon). Set **RESET = 1**, then back to **0**.
-3. Set **SCENE** (0–3). Set **START = 1**.
+2. Pick the **Poke tool** (hand icon). Set **START = 1**.
+3. Set **RESET = 1**, choose **SCENE** (0–3), then set RESET back to **0**.
 4. **Simulate → Auto-Tick Enabled** (Ctrl+K / ⌘K). Raise the tick frequency to 32 Hz or more so the scan is quick.
 5. After 64 clock cycles **DONE** lights up and the result freezes. Read **COUNT** on the hex display, the **ALARM** LED and the **MOTION MAP**.
-6. To try another scene: RESET 1→0, change SCENE, and the scan restarts (START is still 1).
+6. To try another scene: RESET = 1, change SCENE, RESET = 0, and the scan restarts.
 
 | Scene | What happens | COUNT | ALARM |
 |-------|--------------|-------|-------|

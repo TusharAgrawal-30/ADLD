@@ -2,7 +2,11 @@
 
 **Before the examiner arrives:** open `logisim/MotionDetector.circ`, choose the Poke tool (hand), set **Simulate → Auto-Tick Frequency** to 32 Hz or higher, and keep `rom/frames_preview.html` open in a browser tab to show the frames as pictures.
 
-**To run a scene:** RESET 1 → 0, set SCENE, set START = 1 (it can stay 1), then Auto-Tick on (Ctrl+K / ⌘K). Watch the SCANNING LED; after about 64 ticks DONE lights up and everything freezes.
+**Once:** set START = 1 (it stays 1) and turn Auto-Tick on (Ctrl+K / ⌘K).
+
+**To run a scene:** set RESET = 1, choose SCENE, set RESET = 0. Watch the SCANNING LED; after about 64 ticks DONE_LED lights up and everything freezes.
+
+**Scene 3 map:** the old and new 3×3 positions touch, so they look like one 6×3 rectangle. The left half is the old position, the right half the new one.
 
 | Step | Who talks | Action | What to point at | Say |
 |------|-----------|--------|------------------|-----|
@@ -11,7 +15,7 @@
 | 3 | Member 2 | SCENE = 1, run | \|A−B\| probe shows 0–2 | "Sensor noise of ±2. The comparator only passes DIFF > T = 10, so COUNT = 0 and there is no alarm." |
 | 4 | Member 2 | SCENE = 2, run | COUNT = 02, map shows 2 dots | "Two pixels really changed, but 2 < N = 8, so no alarm. That is why we need N." |
 | 5 | Member 3 | SCENE = 3, run | COUNT = 12 hex = 18, ALARM on, map | "The object moved 3 columns. 9 pixels at the old place plus 9 at the new place gives 18 ≥ 8, so the alarm turns on. The map shows both positions." |
-| 6 | Member 3 | (still scene 3) | DONE LED, address probe stuck at 63 | "After pixel 63, DONE = 1 and RUN = 0. The address and count are frozen until RESET." |
+| 6 | Member 3 | (still scene 3) | DONE_LED, address probe stuck at 63 | "After pixel 63, DONE = 1 and RUN = 0. The address and count are frozen until RESET." |
 | 7 | Member 2 | Poke T to 1, SCENE = 1, RESET 1→0 | COUNT = 1F (31), ALARM on | "Without a proper threshold, plain noise causes a false alarm. This proves T is needed." Then set T back to 10 (0x0A). |
 | 8 | Any | ROI = 1, SCENE = 3, RESET 1→0 | COUNT = 9 | "Region of interest: we only watch the left half, so only the old position is counted." |
 

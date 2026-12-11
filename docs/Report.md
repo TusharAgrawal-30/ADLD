@@ -95,7 +95,7 @@ The circuit was simulated in Logisim-evolution 5.0.0 for every case. `python/ver
 | Scene 3, ROI = left half | 10 | 8 | 9 | 9 | **ON** | PASS |
 | Scene 3, N = 20 | 10 | 20 | 18 | 18 | off | PASS |
 
-In every case the motion map also matched the expected pixels exactly. For scene 3 it shows two 3×3 blocks: the old position (columns 1–3) and the new position (columns 4–6) of the object.
+In every case the motion map also matched the expected pixels exactly. For scene 3 it shows two 3×3 blocks side by side (one 6×3 rectangle): the old position (columns 1–3) and the new position (columns 4–6) of the object.
 
 **Key observation:** lowering T to 1 makes the noise-only scene count 31 pixels and trigger a false alarm. This shows why the threshold T is needed. Similarly, scene 2 has real but tiny changes (count 2 < N), which shows why N is needed.
 
