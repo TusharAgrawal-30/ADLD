@@ -45,6 +45,21 @@ Tested on **Logisim-evolution 5.0.0**. All 7 simulation test cases pass (see [te
 
 Defaults: **T = 10**, **N = 8**. Both are 8-bit input pins you can poke during the demo.
 
+## Editing the circuit
+
+Open `logisim/MotionDetector.circ` in Logisim-evolution (3.8 or later; the older Logisim 2.7 cannot open it).
+
+| Toolbar tool | Use it to |
+|--------------|-----------|
+| **Poke** (hand) | Click input pins to change 0/1 while simulating |
+| **Edit** (arrow) | Select, move, delete parts and change their properties (left panel) |
+| **Wiring** | Draw wires |
+| **Text** | Add or change labels |
+
+Add parts from the library tree on the left. Blue tags with the same name are connected (see `docs/Signal_List.md`). Zoom with the +/- buttons at the bottom left, and save with **⌘S / Ctrl+S**.
+
+Once you save your own edits, `build_circuit.py` will not overwrite the file (unless run with `--force`). `verify.py` tests the design in the script, not your hand-edited file, so check edits by running the scenes in Logisim.
+
 ## Regenerating everything
 
 ```bash
