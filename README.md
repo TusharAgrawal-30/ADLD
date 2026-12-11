@@ -1,0 +1,61 @@
+# 8×8 Motion Detector in Logisim (ADLD PBL)
+
+A digital circuit that detects motion like a security camera. It compares an **old** and a **new** 8×8 grayscale frame pixel by pixel, counts how many pixels changed by more than a noise threshold **T**, and turns on an **ALARM** LED when that count reaches **N**. An 8×8 LED matrix shows a **motion map** of the pixels that changed.
+
+Tested on **Logisim-evolution 5.0.0**. All 7 simulation test cases pass (see [tests/test_results.md](tests/test_results.md)).
+
+## Folder map
+
+| Path | What it is | Owner |
+|------|------------|-------|
+| `logisim/MotionDetector.circ` | **The circuit. Open this in Logisim-evolution.** | all |
+| `python/generate_frames.py` | Builds the old/new frames for the 4 scenes and writes the ROM images | Member 1 |
+| `rom/romA_old_frames.hex`, `rom/romB_new_frames.hex` | ROM images (already loaded inside the .circ; use these to reload by hand) | Member 1 |
+| `rom/scene_tables.txt` | Every frame as an 8×8 number table, plus \|A−B\| and the expected result | Member 1 |
+| `rom/frames_preview.html` | Open in a browser to **see** the frames as images | Member 1 |
+| `python/build_circuit.py` | Generates the `.circ` file from the design description | all |
+| `python/verify.py` | Runs Logisim headless on all test cases and checks the answers | all |
+| `docs/Synopsis.md` | Phase 1 synopsis (intro, problem, objectives, requirements, deliverables) | all |
+| `docs/Report.md` | Final 3–4 page report | all |
+| `docs/block_diagram.svg` | Block diagram (colour-coded by member) | all |
+| `docs/Demo_Script.md` | Step-by-step live demo script | all |
+| `docs/Viva_Prep.md` | Viva questions and answers, per member and common | all |
+| `docs/Work_Split_and_Timeline.md` | Who builds what, and when | all |
+| `docs/Signal_List.md` | Every tunnel/signal name in the circuit and what it means | all |
+| `poster/Poster_A4.html` | A4 poster. Open in a browser → Print → Save as PDF (A4, no margins) | all |
+
+## Run the demo (30 seconds)
+
+1. Open `logisim/MotionDetector.circ` in Logisim-evolution.
+2. Pick the **Poke tool** (hand icon). Set **RESET = 1**, then back to **0**.
+3. Set **SCENE** (0–3). Set **START = 1**.
+4. **Simulate → Auto-Tick Enabled** (Ctrl+K / ⌘K). Raise the tick frequency to 32 Hz or more so the scan is quick.
+5. After 64 clock cycles **DONE** lights up and the result freezes. Read **COUNT** on the hex display, the **ALARM** LED and the **MOTION MAP**.
+6. To try another scene: RESET 1→0, change SCENE, and the scan restarts (START is still 1).
+
+| Scene | What happens | COUNT | ALARM |
+|-------|--------------|-------|-------|
+| 0 | No change | 0 | off |
+| 1 | ±2 sensor noise only | 0 | off |
+| 2 | Two isolated pixels change | 2 | off |
+| 3 | 3×3 object moves 3 columns right | 18 (0x12) | **ON** |
+| 1 with T = 1 | Noise is no longer filtered | 31 (0x1F) | **ON** (false alarm) |
+| 3 with ROI = 1 | Only the left half (columns 0–3) is counted | 9 | **ON** |
+
+Defaults: **T = 10**, **N = 8**. Both are 8-bit input pins you can poke during the demo.
+
+## Regenerating everything
+
+```bash
+python3 python/generate_frames.py
+```
+
+```bash
+python3 python/build_circuit.py
+```
+
+```bash
+python3 python/verify.py
+```
+
+`verify.py` needs Logisim-evolution at `/Applications/Logisim-evolution.app`. If yours is elsewhere, pass the launcher path as the first argument.
