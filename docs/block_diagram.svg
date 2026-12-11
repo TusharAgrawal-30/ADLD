@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="1000" height="560" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+    <style>
+      .m1{fill:#e3f0fb;stroke:#2a6fb0}.m2{fill:#fdf0dc;stroke:#c27a12}.m3{fill:#e6f5e6;stroke:#2e8b3a}
+      rect{stroke-width:1.6;rx:8}
+      .t{font-size:15px;font-weight:bold;text-anchor:middle;fill:#222}
+      .s{font-size:11.5px;text-anchor:middle;fill:#444}
+      .w{font-size:11px;fill:#555}
+      line,path.l{stroke:#333;stroke-width:1.6;fill:none;marker-end:url(#a)}
+      .lg{font-size:12px;fill:#333}
+    </style>
+  </defs>
+  <text x="500" y="28" text-anchor="middle" font-size="20" font-weight="bold">8×8 Motion Detector — Block Diagram</text>
+
+  <!-- Member 1 -->
+  <rect class="m1" x="20" y="60" width="150" height="60"/><text class="t" x="95" y="86">Clock + Control</text><text class="s" x="95" y="104">START, RESET switches</text>
+  <rect class="m1" x="20" y="160" width="150" height="60"/><text class="t" x="95" y="186">Address Counter</text><text class="s" x="95" y="204">6-bit, 0 → 63</text>
+  <rect class="m1" x="20" y="260" width="150" height="50"/><text class="t" x="95" y="284">Scene Switch</text><text class="s" x="95" y="300">2-bit, scenes 0–3</text>
+  <rect class="m1" x="230" y="140" width="150" height="60"/><text class="t" x="305" y="166">ROM A</text><text class="s" x="305" y="184">OLD frame (256×8)</text>
+  <rect class="m1" x="230" y="240" width="150" height="60"/><text class="t" x="305" y="266">ROM B</text><text class="s" x="305" y="284">NEW frame (256×8)</text>
+
+  <!-- Member 2 -->
+  <rect class="m2" x="440" y="170" width="160" height="100"/><text class="t" x="520" y="200">|A − B| Block</text><text class="s" x="520" y="220">Comparator (A&lt;B?)</text><text class="s" x="520" y="236">2 Subtractors</text><text class="s" x="520" y="252">2:1 MUX</text>
+  <rect class="m2" x="650" y="180" width="140" height="80"/><text class="t" x="720" y="208">Noise Filter</text><text class="s" x="720" y="228">Comparator</text><text class="s" x="720" y="244">DIFF &gt; T ?</text>
+  <rect class="m2" x="650" y="320" width="140" height="70"/><text class="t" x="720" y="346">Changed-Pixel</text><text class="s" x="720" y="364">Counter + Hex display</text>
+  <rect class="m2" x="440" y="320" width="160" height="50"/><text class="t" x="520" y="342">Threshold T</text><text class="s" x="520" y="358">8-bit input (default 10)</text>
+
+  <!-- Member 3 -->
+  <rect class="m3" x="230" y="400" width="180" height="70"/><text class="t" x="320" y="426">RUN / DONE FFs</text><text class="s" x="320" y="444">Last pixel: ADDR = 63</text><text class="s" x="320" y="459">starts / stops / freezes scan</text>
+  <rect class="m3" x="650" y="440" width="140" height="70"/><text class="t" x="720" y="466">Alarm Logic</text><text class="s" x="720" y="484">COUNT ≥ N  AND  DONE</text>
+  <rect class="m3" x="850" y="450" width="120" height="50"/><text class="t" x="910" y="480">ALARM LED</text>
+  <rect class="m3" x="440" y="450" width="160" height="50"/><text class="t" x="520" y="472">Alarm count N</text><text class="s" x="520" y="488">8-bit input (default 8)</text>
+  <rect class="m3" x="830" y="60" width="150" height="90"/><text class="t" x="905" y="86">Motion Map</text><text class="s" x="905" y="104">2 × 3-to-8 decoders</text><text class="s" x="905" y="120">8 row registers</text><text class="s" x="905" y="136">8×8 LED matrix</text>
+
+  <!-- wires -->
+  <line x1="95" y1="120" x2="95" y2="158"/><text class="w" x="100" y="142">CLK, RUN</text>
+  <path class="l" d="M170,190 H200 V170 H228"/><path class="l" d="M200,190 V270 H228"/>
+  <text class="w" x="176" y="182">ADDR</text>
+  <path d="M170,285 H200" stroke="#333" stroke-width="1.6" fill="none"/><circle cx="200" cy="285" r="3" fill="#333"/><text class="w" x="174" y="278">SCENE</text>
+  <line x1="380" y1="170" x2="438" y2="200"/><text class="w" x="388" y="175">A</text>
+  <line x1="380" y1="270" x2="438" y2="240"/><text class="w" x="388" y="275">B</text>
+  <line x1="600" y1="220" x2="648" y2="220"/><text class="w" x="604" y="212">DIFF</text>
+  <line x1="600" y1="345" x2="680" y2="262"/><text class="w" x="608" y="320">T</text>
+  <line x1="720" y1="260" x2="720" y2="318"/><text class="w" x="726" y="292">CHANGED</text>
+  <line x1="720" y1="390" x2="720" y2="438"/><text class="w" x="726" y="418">COUNT</text>
+  <line x1="600" y1="482" x2="648" y2="482"/><text class="w" x="610" y="477">N</text>
+  <line x1="790" y1="475" x2="848" y2="475"/>
+  <path class="l" d="M20,200 H8 V435 H228"/><text class="w" x="40" y="428">ADDR = 63 → LAST</text>
+  <path class="l" d="M410,435 H625 V458 H648"/><text class="w" x="430" y="429">DONE</text>
+  <path class="l" d="M790,220 H905 V152"/><text class="w" x="800" y="212">CHANGED + ROW/COL</text>
+
+  <!-- legend -->
+  <rect class="m1" x="20" y="520" width="16" height="16"/><text class="lg" x="42" y="533">Member 1 – Memory &amp; data</text>
+  <rect class="m2" x="250" y="520" width="16" height="16"/><text class="lg" x="272" y="533">Member 2 – Processing unit</text>
+  <rect class="m3" x="490" y="520" width="16" height="16"/><text class="lg" x="512" y="533">Member 3 – Control, alarm &amp; display</text>
+</svg>

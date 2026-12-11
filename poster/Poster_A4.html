@@ -1,0 +1,118 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Motion Detector Poster</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#888;font-family:Helvetica,Arial,sans-serif;color:#1d1d1d}
+.page{width:210mm;height:297mm;margin:0 auto;background:#fff;padding:7mm 9mm;display:flex;flex-direction:column;gap:2.6mm;overflow:hidden}
+header{background:#14324f;color:#fff;border-radius:3mm;padding:3mm 6mm}
+header h1{margin:0;font-size:22pt;letter-spacing:.3px}
+header p{margin:1.5mm 0 0;font-size:10.5pt;opacity:.9}
+.team{font-size:9.5pt;margin-top:1.5mm;opacity:.85}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:3.2mm}
+.top{display:grid;grid-template-columns:0.95fr 1.6fr;gap:3.2mm}.stack{display:flex;flex-direction:column;gap:3.2mm}
+.box{border:1.2px solid #c9d3dd;border-radius:2.5mm;padding:2.6mm 3.6mm}
+.box h2{margin:0 0 1.4mm;font-size:11.5pt;color:#14324f;text-transform:uppercase;letter-spacing:.5px}
+.box p,.box li{font-size:9pt;line-height:1.34;margin:0}
+.box ul{margin:0;padding-left:4.5mm}
+.eq{font-family:Menlo,Consolas,monospace;font-size:8.6pt;background:#f2f5f8;border-radius:1.5mm;padding:1.6mm 2.4mm;margin-top:1.4mm;line-height:1.5}
+.frames{display:flex;gap:2.5mm;justify-content:center;align-items:flex-start}
+.frames figure{margin:0;text-align:center;font-size:8.5pt}
+.g{display:grid;grid-template-columns:repeat(8,3.3mm);gap:.3mm;background:#777;border:.3mm solid #777;margin-bottom:1mm}
+.g i{display:block;width:3.3mm;height:3.3mm}
+.g i.on{background:#e53935}.g i.off{background:#1c1c1c}
+table{width:100%;border-collapse:collapse;font-size:9pt}
+td,th{border-bottom:1px solid #dde3e8;padding:1mm 1.5mm;text-align:left}
+th{color:#14324f}
+td.on{color:#d32f2f;font-weight:bold}td.off{color:#2e7d32}
+.m1{border-left:4px solid #2a6fb0}.m2{border-left:4px solid #c27a12}.m3{border-left:4px solid #2e8b3a}
+footer{margin-top:auto;font-size:8.5pt;color:#555;text-align:center}
+@media print{body{background:#fff}.page{margin:0}}
+</style></head><body><div class="page">
+<header><h1>8×8 Hardware Motion Detector</h1>
+<p>Frame differencing in Logisim: |A − B| per pixel, a noise threshold T, and an alarm threshold N</p>
+<div class="team">ADLD Project-Based Learning · Team: ____________ · ____________ · ____________</div></header>
+
+<div class="top"><div class="stack">
+<div class="box"><h2>Problem</h2><p>A security camera must tell <b>real motion</b> from <b>sensor noise</b> and tiny irrelevant changes. We store an old and a new 8×8 grayscale frame (8 bits/pixel) in ROM and build a circuit that compares them pixel by pixel and lights an ALARM only for real motion.</p></div>
+<div class="box"><h2>Objectives</h2><ul><li>Scan 64 pixels with a 6-bit address counter</li><li>Build |A − B| from comparator + 2 subtractors + MUX</li><li>Filter noise (|A−B| &gt; T), count changed pixels</li><li>RUN/DONE control that stops and freezes the result</li><li>ALARM when count ≥ N; 8×8 motion map</li></ul></div>
+</div>
+<div class="box"><h2>Block diagram</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="100%" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+    <style>
+      .m1{fill:#e3f0fb;stroke:#2a6fb0}.m2{fill:#fdf0dc;stroke:#c27a12}.m3{fill:#e6f5e6;stroke:#2e8b3a}
+      rect{stroke-width:1.6;rx:8}
+      .t{font-size:15px;font-weight:bold;text-anchor:middle;fill:#222}
+      .s{font-size:11.5px;text-anchor:middle;fill:#444}
+      .w{font-size:11px;fill:#555}
+      line,path.l{stroke:#333;stroke-width:1.6;fill:none;marker-end:url(#a)}
+      .lg{font-size:12px;fill:#333}
+    </style>
+  </defs>
+  <text x="500" y="28" text-anchor="middle" font-size="20" font-weight="bold">8×8 Motion Detector — Block Diagram</text>
+
+  <!-- Member 1 -->
+  <rect class="m1" x="20" y="60" width="150" height="60"/><text class="t" x="95" y="86">Clock + Control</text><text class="s" x="95" y="104">START, RESET switches</text>
+  <rect class="m1" x="20" y="160" width="150" height="60"/><text class="t" x="95" y="186">Address Counter</text><text class="s" x="95" y="204">6-bit, 0 → 63</text>
+  <rect class="m1" x="20" y="260" width="150" height="50"/><text class="t" x="95" y="284">Scene Switch</text><text class="s" x="95" y="300">2-bit, scenes 0–3</text>
+  <rect class="m1" x="230" y="140" width="150" height="60"/><text class="t" x="305" y="166">ROM A</text><text class="s" x="305" y="184">OLD frame (256×8)</text>
+  <rect class="m1" x="230" y="240" width="150" height="60"/><text class="t" x="305" y="266">ROM B</text><text class="s" x="305" y="284">NEW frame (256×8)</text>
+
+  <!-- Member 2 -->
+  <rect class="m2" x="440" y="170" width="160" height="100"/><text class="t" x="520" y="200">|A − B| Block</text><text class="s" x="520" y="220">Comparator (A&lt;B?)</text><text class="s" x="520" y="236">2 Subtractors</text><text class="s" x="520" y="252">2:1 MUX</text>
+  <rect class="m2" x="650" y="180" width="140" height="80"/><text class="t" x="720" y="208">Noise Filter</text><text class="s" x="720" y="228">Comparator</text><text class="s" x="720" y="244">DIFF &gt; T ?</text>
+  <rect class="m2" x="650" y="320" width="140" height="70"/><text class="t" x="720" y="346">Changed-Pixel</text><text class="s" x="720" y="364">Counter + Hex display</text>
+  <rect class="m2" x="440" y="320" width="160" height="50"/><text class="t" x="520" y="342">Threshold T</text><text class="s" x="520" y="358">8-bit input (default 10)</text>
+
+  <!-- Member 3 -->
+  <rect class="m3" x="230" y="400" width="180" height="70"/><text class="t" x="320" y="426">RUN / DONE FFs</text><text class="s" x="320" y="444">Last pixel: ADDR = 63</text><text class="s" x="320" y="459">starts / stops / freezes scan</text>
+  <rect class="m3" x="650" y="440" width="140" height="70"/><text class="t" x="720" y="466">Alarm Logic</text><text class="s" x="720" y="484">COUNT ≥ N  AND  DONE</text>
+  <rect class="m3" x="850" y="450" width="120" height="50"/><text class="t" x="910" y="480">ALARM LED</text>
+  <rect class="m3" x="440" y="450" width="160" height="50"/><text class="t" x="520" y="472">Alarm count N</text><text class="s" x="520" y="488">8-bit input (default 8)</text>
+  <rect class="m3" x="830" y="60" width="150" height="90"/><text class="t" x="905" y="86">Motion Map</text><text class="s" x="905" y="104">2 × 3-to-8 decoders</text><text class="s" x="905" y="120">8 row registers</text><text class="s" x="905" y="136">8×8 LED matrix</text>
+
+  <!-- wires -->
+  <line x1="95" y1="120" x2="95" y2="158"/><text class="w" x="100" y="142">CLK, RUN</text>
+  <path class="l" d="M170,190 H200 V170 H228"/><path class="l" d="M200,190 V270 H228"/>
+  <text class="w" x="176" y="182">ADDR</text>
+  <path d="M170,285 H200" stroke="#333" stroke-width="1.6" fill="none"/><circle cx="200" cy="285" r="3" fill="#333"/><text class="w" x="174" y="278">SCENE</text>
+  <line x1="380" y1="170" x2="438" y2="200"/><text class="w" x="388" y="175">A</text>
+  <line x1="380" y1="270" x2="438" y2="240"/><text class="w" x="388" y="275">B</text>
+  <line x1="600" y1="220" x2="648" y2="220"/><text class="w" x="604" y="212">DIFF</text>
+  <line x1="600" y1="345" x2="680" y2="262"/><text class="w" x="608" y="320">T</text>
+  <line x1="720" y1="260" x2="720" y2="318"/><text class="w" x="726" y="292">CHANGED</text>
+  <line x1="720" y1="390" x2="720" y2="438"/><text class="w" x="726" y="418">COUNT</text>
+  <line x1="600" y1="482" x2="648" y2="482"/><text class="w" x="610" y="477">N</text>
+  <line x1="790" y1="475" x2="848" y2="475"/>
+  <path class="l" d="M20,200 H8 V435 H228"/><text class="w" x="40" y="428">ADDR = 63 → LAST</text>
+  <path class="l" d="M410,435 H625 V458 H648"/><text class="w" x="430" y="429">DONE</text>
+  <path class="l" d="M790,220 H905 V152"/><text class="w" x="800" y="212">CHANGED + ROW/COL</text>
+
+  <!-- legend -->
+  <rect class="m1" x="20" y="520" width="16" height="16"/><text class="lg" x="42" y="533">Member 1 – Memory &amp; data</text>
+  <rect class="m2" x="250" y="520" width="16" height="16"/><text class="lg" x="272" y="533">Member 2 – Processing unit</text>
+  <rect class="m3" x="490" y="520" width="16" height="16"/><text class="lg" x="512" y="533">Member 3 – Control, alarm &amp; display</text>
+</svg>
+</div></div>
+
+<div class="cols">
+<div class="box m2"><h2>Why absolute difference?</h2><p>8-bit unsigned subtraction wraps around: <b>50 − 52 = 254</b>, which looks like a huge change. So we compute A−B and B−A and let the comparator (A&lt;B) choose with a MUX.</p>
+<div class="eq">DIFF    = (A&lt;B) ? B−A : A−B<br>CHANGED = DIFF &gt; T<br>COUNT  += RUN · CHANGED</div></div>
+<div class="box m3"><h2>Control &amp; alarm</h2><p>Two D flip-flops run the scan; LAST = (ADDR = 63).</p>
+<div class="eq">RUN⁺  = ¬DONE · ¬(RUN·LAST) · (START+RUN)<br>DONE⁺ = DONE + RUN·LAST<br>ALARM = DONE · (COUNT ≥ N)</div></div>
+</div>
+
+<div class="cols">
+<div class="box m1"><h2>Scene 3: object moves 3 columns</h2><div class="frames">
+<figure><div class="g"><i style="background:rgb(40,40,40)"></i><i style="background:rgb(52,52,52)"></i><i style="background:rgb(64,64,64)"></i><i style="background:rgb(76,76,76)"></i><i style="background:rgb(88,88,88)"></i><i style="background:rgb(100,100,100)"></i><i style="background:rgb(112,112,112)"></i><i style="background:rgb(124,124,124)"></i><i style="background:rgb(46,46,46)"></i><i style="background:rgb(58,58,58)"></i><i style="background:rgb(70,70,70)"></i><i style="background:rgb(82,82,82)"></i><i style="background:rgb(94,94,94)"></i><i style="background:rgb(106,106,106)"></i><i style="background:rgb(118,118,118)"></i><i style="background:rgb(130,130,130)"></i><i style="background:rgb(52,52,52)"></i><i style="background:rgb(230,230,230)"></i><i style="background:rgb(230,230,230)"></i><i style="background:rgb(230,230,230)"></i><i style="background:rgb(100,100,100)"></i><i style="background:rgb(112,112,112)"></i><i style="background:rgb(124,124,124)"></i><i style="background:rgb(136,136,136)"></i><i style="background:rgb(58,58,58)"></i><i style="background:rgb(230,230,230)"></i><i style="background:rgb(230,230,230)"></i><i style="background:rgb(230,230,230)"></i><i style="background:rgb(106,106,106)"></i><i style="background:rgb(118,118,118)"></i><i style="background:rgb(130,130,130)"></i><i style="background:rgb(142,142,142)"></i><i style="background:rgb(64,64,64)"></i><i style="background:rgb(230,230,230)"></i><i style="background:rgb(230,230,230)"></i><i style="background:rgb(230,230,230)"></i><i style="background:rgb(112,112,112)"></i><i style="background:rgb(124,124,124)"></i><i style="background:rgb(136,136,136)"></i><i style="background:rgb(148,148,148)"></i><i style="background:rgb(70,70,70)"></i><i style="background:rgb(82,82,82)"></i><i style="background:rgb(94,94,94)"></i><i style="background:rgb(106,106,106)"></i><i style="background:rgb(118,118,118)"></i><i style="background:rgb(130,130,130)"></i><i style="background:rgb(142,142,142)"></i><i style="background:rgb(154,154,154)"></i><i style="background:rgb(76,76,76)"></i><i style="background:rgb(88,88,88)"></i><i style="background:rgb(100,100,100)"></i><i style="background:rgb(112,112,112)"></i><i style="background:rgb(124,124,124)"></i><i style="background:rgb(136,136,136)"></i><i style="background:rgb(148,148,148)"></i><i style="background:rgb(160,160,160)"></i><i style="background:rgb(82,82,82)"></i><i style="background:rgb(94,94,94)"></i><i style="background:rgb(106,106,106)"></i><i style="background:rgb(118,118,118)"></i><i style="background:rgb(130,130,130)"></i><i style="background:rgb(142,142,142)"></i><i style="background:rgb(154,154,154)"></i><i style="background:rgb(166,166,166)"></i></div> ROM A (old)</figure><figure><div class="g"><i style="background:rgb(40,40,40)"></i><i style="background:rgb(52,52,52)"></i><i style="background:rgb(64,64,64)"></i><i style="background:rgb(76,76,76)"></i><i style="background:rgb(88,88,88)"></i><i style="background:rgb(100,100,100)"></i><i style="background:rgb(112,112,112)"></i><i style="background:rgb(124,124,124)"></i><i style="background:rgb(46,46,46)"></i><i style="background:rgb(58,58,58)"></i><i style="background:rgb(70,70,70)"></i><i style="background:rgb(82,82,82)"></i><i style="background:rgb(94,94,94)"></i><i style="background:rgb(106,106,106)"></i><i style="background:rgb(118,118,118)"></i><i style="background:rgb(130,130,130)"></i><i style="background:rgb(52,52,52)"></i><i style="background:rgb(64,64,64)"></i><i style="background:rgb(76,76,76)"></i><i style="background:rgb(88,88,88)"></i><i style="background:rgb(230,230,230)"></i><i style="background:rgb(230,230,230)"></i><i style="background:rgb(230,230,230)"></i><i style="background:rgb(136,136,136)"></i><i style="background:rgb(58,58,58)"></i><i style="background:rgb(70,70,70)"></i><i style="background:rgb(82,82,82)"></i><i style="background:rgb(94,94,94)"></i><i style="background:rgb(230,230,230)"></i><i style="background:rgb(230,230,230)"></i><i style="background:rgb(230,230,230)"></i><i style="background:rgb(142,142,142)"></i><i style="background:rgb(64,64,64)"></i><i style="background:rgb(76,76,76)"></i><i style="background:rgb(88,88,88)"></i><i style="background:rgb(100,100,100)"></i><i style="background:rgb(230,230,230)"></i><i style="background:rgb(230,230,230)"></i><i style="background:rgb(230,230,230)"></i><i style="background:rgb(148,148,148)"></i><i style="background:rgb(70,70,70)"></i><i style="background:rgb(82,82,82)"></i><i style="background:rgb(94,94,94)"></i><i style="background:rgb(106,106,106)"></i><i style="background:rgb(118,118,118)"></i><i style="background:rgb(130,130,130)"></i><i style="background:rgb(142,142,142)"></i><i style="background:rgb(154,154,154)"></i><i style="background:rgb(76,76,76)"></i><i style="background:rgb(88,88,88)"></i><i style="background:rgb(100,100,100)"></i><i style="background:rgb(112,112,112)"></i><i style="background:rgb(124,124,124)"></i><i style="background:rgb(136,136,136)"></i><i style="background:rgb(148,148,148)"></i><i style="background:rgb(160,160,160)"></i><i style="background:rgb(82,82,82)"></i><i style="background:rgb(94,94,94)"></i><i style="background:rgb(106,106,106)"></i><i style="background:rgb(118,118,118)"></i><i style="background:rgb(130,130,130)"></i><i style="background:rgb(142,142,142)"></i><i style="background:rgb(154,154,154)"></i><i style="background:rgb(166,166,166)"></i></div> ROM B (new)</figure><figure><div class="g"><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="off"></i><i class="off"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="off"></i><i class="off"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i></div> Motion map</figure></div>
+<p style="text-align:center;margin-top:1mm">9 pixels at the old place + 9 at the new place = <b>18 ≥ N = 8 → ALARM</b></p></div>
+<div class="box"><h2>Results (T = 10, N = 8)</h2><table><tr><th>Test case</th><th>Count</th><th>Alarm</th></tr><tr><td>Scene 0 – No motion</td><td>0</td><td class='off'>off</td></tr><tr><td>Scene 1 – Noise only</td><td>0</td><td class='off'>off</td></tr><tr><td>Scene 2 – Small change</td><td>2</td><td class='off'>off</td></tr><tr><td>Scene 3 – Real motion</td><td>18</td><td class='on'>ON</td></tr><tr><td>Scene 1, T = 1</td><td>31</td><td class='on'>ON (false)</td></tr><tr><td>Scene 3, ROI left half</td><td>9</td><td class='on'>ON</td></tr></table>
+<p style="margin-top:1.4mm">All 7 cases verified in Logisim-evolution; the motion map matched in every case.</p></div>
+</div>
+
+<div class="cols">
+<div class="box"><h2>Design trade-off</h2><p>One subtractor pair and one comparator are <b>reused</b> for all pixels: a scan takes 64 clock cycles. A parallel design would take 1 cycle but need 64× the hardware.</p></div>
+<div class="box"><h2>Innovation &amp; skills</h2><p><b>Extras:</b> adjustable T and N, region-of-interest switch, latched alarm, LED motion map. <b>Skills:</b> unsigned arithmetic, datapath + control design, ROM images, test-driven verification.</p></div>
+</div>
+<footer>Tools: Logisim-evolution · Python 3 (frame generation &amp; automated verification)</footer>
+</div></body></html>
